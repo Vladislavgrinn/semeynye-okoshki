@@ -375,11 +375,20 @@
   });
 
   /* ---------- Старт ---------- */
-  // Лес и снег: один рисунок, повторённый зеркально, чтобы хватило на весь двор
-  for (const [id, w, h] of [['forest', 1440, 352], ['snow-front', 1440, 315]]) {
-    const box = $(id === 'forest' ? 'forest' : 'front');
-    box.innerHTML = `<img src="img/${id}.webp" width="${w}" height="${h}" alt="">`.repeat(6);
+  // Лес и снег: один рисунок, повторённый зеркально. Повторов столько, чтобы хватило
+  // от первого домика до последнего на экране любой ширины, даже если тянуть за край.
+  const TRACKS = [['forest', 'forest', 1440, 352, .35], ['front', 'snow-front', 1440, 315, 1.3]];
+  function fillTracks() {
+    for (const [id, img, w, h, speed] of TRACKS) {
+      const box = $(id), tile = box.offsetHeight * w / h - 1;
+      const left = Math.ceil(innerWidth * .3 * speed / tile / 2) * 2; // чётное число: зеркальность не сбивается
+      const count = left + Math.ceil((innerWidth * (1.2 + 2.3 * speed) + 80) / tile);
+      if (box.children.length !== count) box.innerHTML = `<img src="img/${img}.webp" width="${w}" height="${h}" alt="">`.repeat(count);
+      box.style.marginLeft = `${-left * tile}px`;
+    }
   }
+  fillTracks();
+  addEventListener('resize', fillTracks);
   scene.classList.add('is-dragging'); // первый кадр без переезда камеры
   goTo(house);
   requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.remove('is-dragging')));
